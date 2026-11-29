@@ -116,3 +116,82 @@ SELECT
 FROM YearlySales curr
 LEFT JOIN YearlySales prev ON curr.CalendarYear = prev.CalendarYear + 1
 ORDER BY curr.CalendarYear;
+
+--Top 10 Products
+SELECT Top 10
+ROW_NUMBER() OVER(ORDER BY SUM(f.SalesAmount) DESC) as Ranking,
+p.EnglishProductName,
+SUM(f.SalesAmount) as TotalSales
+FROM FactInternetSales f
+LEFT JOIN DimProduct p
+ON p.ProductKey = f.ProductKey
+GROUP BY p.EnglishProductName;
+
+--Top 10 Customers
+SELECT Top 10
+CONCAT(c.FirstName,' ', LastName) as CustomerName,
+SUM(f.SalesAmount) as TotalSales,
+ROW_NUMBER() OVER(ORDER BY SUM(f.SalesAmount) DESC) as Ranking
+FROM FactInternetSales f
+LEFT JOIN DimCustomer c
+ON c.CustomerKey = f.CustomerKey
+GROUP BY FirstName, MiddleName, LastName
+
+--Internet vs Reseller Sales Comparison
+SELECT
+'Internet' as Channel,
+SUM(f.SalesAmount) as TotalSales,
+SUM(f.OrderQuantity) as TotalQuantity
+FROM FactInternetSales f
+UNION ALL
+SELECT
+'Reseller' as Channel,
+SUM(SalesAmount) as TotalSales,
+SUM(OrderQuantity) as TotalQuantity
+FROM FactResellerSales;
+
+--Margin/Profitability Analysis
+SELECT 
+p.EnglishProductCategoryName,
+SUM(f.SalesAmount) as TotalSales,
+SUM(f.TotalProductCost) as TotalCost,
+SUM(f.SalesAmount - f.TotalProductCost) as TotalMargin,
+SUM(f.SalesAmount - f.TotalProductCost)/ SUM(f.SalesAmount) as MarginPct
+FROM FactInternetSales f
+LEFT JOIN DimProduct pr
+ON f.ProductKey = pr.ProductKey
+LEFT JOIN DimProductSubcategory ps
+ON ps.ProductSubcategoryKey = pr.ProductSubcategoryKey
+LEFT JOIN DimProductCategory p
+ON ps.ProductCategoryKey = p.ProductCategoryKey
+GROUP BY p.EnglishProductCategoryName
+ORDER BY TotalMargin DESC;
+
+--Margin/Profitability Analysis
+SELECT 
+    pc.EnglishProductCategoryName AS Category,
+    SUM(f.SalesAmount) AS Revenue,
+    SUM(f.TotalProductCost) AS Cost,
+    SUM(f.SalesAmount - f.TotalProductCost) AS GrossProfit,
+    ROUND(
+        SUM(f.SalesAmount - f.TotalProductCost) * 100.0 / NULLIF(SUM(f.SalesAmount), 0), 
+        2
+    ) AS GrossMarginPct
+FROM FactInternetSales f
+JOIN DimProduct p ON f.ProductKey = p.ProductKey
+JOIN DimProductSubcategory psc ON p.ProductSubcategoryKey = psc.ProductSubcategoryKey
+JOIN DimProductCategory pc ON psc.ProductCategoryKey = pc.ProductCategoryKey
+GROUP BY pc.EnglishProductCategoryName
+ORDER BY GrossProfit DESC;
+
+--Seasonal Pattern (by Month across years)
+SELECT
+d.MonthNumberOfYear,
+d.EnglishMonthName,
+SUM(f.SalesAmount) as TotalSales,
+AVG(f.SalesAmount) as AvgMonthlySales
+FROM FactInternetSales f
+JOIN DimDate d
+ON f.OrderDateKey = d.DateKey
+GROUP BY d.MonthNumberOfYear, d.EnglishMonthName
+ORDER BY d.MonthNumberOfYear;
