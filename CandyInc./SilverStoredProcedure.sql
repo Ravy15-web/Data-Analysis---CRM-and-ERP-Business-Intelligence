@@ -39,3 +39,24 @@ BEGIN
                     Cost as cost
                     FROM bronze.Candy_Sales
                     WHERE RowID IS NOT NULL
+
+        SET @end_time = GETDATE();
+        PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
+        PRINT '>> -------------';
+
+		SET @batch_end_time = GETDATE();
+        PRINT '=========================================='
+        PRINT 'Loading Silver Layer is Completed';
+        PRINT '   - Total Load Duration: ' + CAST(DATEDIFF(SECOND, @batch_start_time, @batch_end_time) AS NVARCHAR) + ' seconds';
+        PRINT '=========================================='
+
+    END TRY
+    BEGIN CATCH
+        PRINT '=========================================='
+        PRINT 'ERROR OCCURRED DURING LOADING SILVER LAYER'
+        PRINT 'Error Message: ' + ERROR_MESSAGE();
+        PRINT 'Error Number: ' + CAST (ERROR_NUMBER() AS NVARCHAR);
+        PRINT 'Error State: ' + CAST (ERROR_STATE() AS NVARCHAR);
+        PRINT '=========================================='
+    END CATCH
+END
