@@ -87,8 +87,78 @@ BEGIN
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
 		 PRINT '>> -------------';
-
+--3rd Table
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.candy_factories';
+		TRUNCATE TABLE silver.candy_factories;
+		PRINT '>> Inserting Data Into: candy_factories';
+			INSERT INTO silver.candy_factories (
+				factory,
+				latitude,
+				longitude
+				)
+				SELECT
+				Factory as factory,
+				Latitude as latitude,
+				Longitude as longitude
+				FROM bronze.Candy_Factories;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
+		 PRINT '>> -------------';
 		SET @batch_end_time = GETDATE();
+--4th Table
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.candy_targets';
+		TRUNCATE TABLE silver.candy_targets;
+		PRINT '>> Inserting Data Into: candy_targets';
+			INSERT INTO silver.candy_targets (
+				division,
+				_target
+				)
+				SELECT
+				Division as division,
+				Target as _target
+				FROM bronze.Candy_Targets;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
+		 PRINT '>> -------------';
+--5th Table
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.uszips';
+		TRUNCATE TABLE silver.uszips;
+		PRINT '>> Inserting Data Into: uszips';
+			INSERT INTO silver.uszips (
+				zip,
+				lat,
+				lng,
+				city,
+				state_id,
+				state_name,
+				_population,
+				density,
+				county_fips,
+				county_name,
+				county_names_all,
+				timezone
+				)
+				SELECT
+				zip,
+				lat,
+				lng,
+				city,
+				state_id,
+				state_name,
+				_population,
+				density,
+				county_fips,
+				county_name,
+				county_names_all,
+				timezone
+				FROM bronze.uszips;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
+		 PRINT '>> -------------';
+
         PRINT '=========================================='
         PRINT 'Loading Silver Layer is Completed';
         PRINT '   - Total Load Duration: ' + CAST(DATEDIFF(SECOND, @batch_start_time, @batch_end_time) AS NVARCHAR) + ' seconds';
