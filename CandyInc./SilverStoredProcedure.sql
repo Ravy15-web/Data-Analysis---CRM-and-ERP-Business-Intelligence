@@ -13,6 +13,7 @@ BEGIN
         PRINT '------------------------------------------------';
         PRINT 'Loading CRM Tables';
         PRINT '------------------------------------------------';
+--1st Table
           SET @start_time = GETDATE();
               PRINT '>> Truncating Table: silver.candy_sales';
               TRUNCATE TABLE silver.candy_sales;
@@ -61,6 +62,31 @@ BEGIN
         SET @end_time = GETDATE();
         PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
         PRINT '>> -------------';
+
+-- 2nd Table
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.candy_products';
+		TRUNCATE TABLE silver.candy_products;
+		PRINT '>> Inserting Data Into: silver.candy_products';
+			INSERT INTO silver.candy_products (
+				division,
+				product_name,
+				factory,
+				product_id,
+				unit_price,
+				unit_cost
+				)
+				SELECT
+				Division as division,
+				ProductName as product_name,
+				Factory as factory,
+				ProductID as product_id,
+				UnitPrice as unit_price,
+				UnitCost as unit_cost
+				FROM bronze.Candy_Products;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
+		 PRINT '>> -------------';
 
 		SET @batch_end_time = GETDATE();
         PRINT '=========================================='
