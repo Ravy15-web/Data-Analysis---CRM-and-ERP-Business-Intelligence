@@ -14,10 +14,28 @@ BEGIN
         PRINT 'Loading CRM Tables';
         PRINT '------------------------------------------------';
           SET @start_time = GETDATE();
-              PRINT '>> Truncating Table: silver.Candy_Sales';
-              TRUNCATE TABLE silver.Candy_Sales;
-              PRINT '>> Inserting Data Into: silver.Candy_Sales';
-      				INSERT INTO silver.Candy_Sales (
+              PRINT '>> Truncating Table: silver.candy_sales';
+              TRUNCATE TABLE silver.candy_sales;
+              PRINT '>> Inserting Data Into: silver.candy_sales';
+      				INSERT INTO silver.candy_sales (
+						row_id,
+						order_id,
+						order_date,
+						ship_date,
+						ship_mode,
+						customer_id,
+						country,
+						city,
+						state_province,
+						postal_code,
+						division,
+						region,
+						product_id,
+						product_name,
+						sales,
+						units,
+						gross_profit,
+						cost )
                     SELECT
                     RowID as row_id,
                     OrderID as order_id,
