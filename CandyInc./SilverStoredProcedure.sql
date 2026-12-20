@@ -1,7 +1,7 @@
 /*Script purpose: This is a stored procedure that performs data cleansing from the bronze layer.
 Silver load procedure name: silver.CandyInc */
 
-CREATE OR ALTER PROCEDURE silver.load_silver AS
+CREATE OR ALTER PROCEDURE silver.CandyInc AS
 BEGIN
     DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME;
     BEGIN TRY
