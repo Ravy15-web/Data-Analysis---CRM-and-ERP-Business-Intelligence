@@ -113,11 +113,11 @@ BEGIN
 			PRINT '>> Inserting Data Into: candy_targets';
 				INSERT INTO silver.candy_targets (
 					division,
-					_target
+					target
 					)
 					SELECT
 					Division as division,
-					Target as _target
+					Target as target
 					FROM bronze.Candy_Targets;
 		SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(SECOND, @start_time, @end_time) AS NVARCHAR) + ' seconds';
