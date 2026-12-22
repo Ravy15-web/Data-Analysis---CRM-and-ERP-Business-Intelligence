@@ -1,0 +1,13 @@
+
+
+--KPI: Sales Variance (per division)
+SELECT
+t.division,
+SUM(sales) as total_sales,
+t.target,
+SUM(sales) - t.target as sales_variance
+FROM silver.candy_sales s
+LEFT JOIN silver.candy_targets t
+ON t.division = s.division
+GROUP BY t.target, t.division
+ORDER BY SUM(sales) - t.target DESC
